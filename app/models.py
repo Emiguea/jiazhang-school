@@ -1,15 +1,21 @@
 from datetime import datetime
 from werkzeug.security import generate_password_hash, check_password_hash
 from flask_login import UserMixin
+from sqlalchemy import CheckConstraint
 from app import db, login_manager
 
 class User(UserMixin, db.Model):
     __tablename__ = 'users'
     
+    ROLE_ADMIN = 'admin'
+    ROLE_TEACHER = 'teacher'
+    ROLE_PARENT = 'parent'
+    VALID_ROLES = [ROLE_ADMIN, ROLE_TEACHER, ROLE_PARENT]
+    
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(80), unique=True, nullable=False, index=True)
-    password_hash = db.Column(db.String(256), nullable=False)
-    role = db.Column(db.String(20), nullable=False, default='parent')
+    password_hash = db.Column(db.String(512), nullable=False)
+    role = db.Column(db.String(20), nullable=False, default=ROLE_PARENT)
     email = db.Column(db.String(120), unique=True, nullable=True)
     phone = db.Column(db.String(20), nullable=True)
     is_active = db.Column(db.Boolean, default=True)
@@ -20,11 +26,28 @@ class User(UserMixin, db.Model):
     teacher = db.relationship('Teacher', backref='user', uselist=False, lazy=True)
     admin = db.relationship('Admin', backref='user', uselist=False, lazy=True)
     
+    __table_args__ = (
+        CheckConstraint(f"role IN ('{ROLE_ADMIN}', '{ROLE_TEACHER}', '{ROLE_PARENT}')", name='check_role_valid'),
+    )
+    
     def set_password(self, password):
         self.password_hash = generate_password_hash(password)
     
     def check_password(self, password):
         return check_password_hash(self.password_hash, password)
+    
+    @classmethod
+    def is_valid_role(cls, role):
+        return role in cls.VALID_ROLES
+    
+    def is_admin(self):
+        return self.role == self.ROLE_ADMIN
+    
+    def is_teacher(self):
+        return self.role == self.ROLE_TEACHER
+    
+    def is_parent(self):
+        return self.role == self.ROLE_PARENT
     
     def __repr__(self):
         return f'<User {self.username}>'
