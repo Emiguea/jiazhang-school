@@ -1,0 +1,65 @@
+<nav class="col-md-3 col-lg-2 d-md-block sidebar collapse">
+    <div class="position-sticky">
+        <ul class="nav flex-column">
+            <li class="nav-item">
+                <a class="nav-link {% if request.endpoint == 'parent.dashboard' %}active{% endif %}" href="{{ url_for('parent.dashboard') }}">
+                    <i class="bi bi-speedometer2"></i> 家长首页
+                </a>
+            </li>
+            
+            <li class="nav-item mt-3">
+                <h6 class="sidebar-heading text-muted px-3 mb-1" style="font-size: 0.75rem; letter-spacing: 0.05em; text-transform: uppercase;">
+                    学生信息
+                </h6>
+            </li>
+            
+            <li class="nav-item">
+                <a class="nav-link {% if 'student_overview' in request.endpoint %}active{% endif %}" href="{{ url_for('parent.dashboard') }}">
+                    <i class="bi bi-person"></i> 学生概况
+                </a>
+            </li>
+            
+            <li class="nav-item">
+                <a class="nav-link {% if 'attendance' in request.endpoint %}active{% endif %}" href="{{ url_for('parent.messages') }}">
+                    <i class="bi bi-clock-history"></i> 到校考勤
+                </a>
+            </li>
+            
+            <li class="nav-item">
+                <a class="nav-link {% if 'grades' in request.endpoint %}active{% endif %}" href="{{ url_for('parent.messages') }}">
+                    <i class="bi bi-journal-text"></i> 学习成绩
+                </a>
+            </li>
+            
+            <li class="nav-item">
+                <a class="nav-link {% if 'performances' in request.endpoint %}active{% endif %}" href="{{ url_for('parent.messages') }}">
+                    <i class="bi bi-star"></i> 课堂表现
+                </a>
+            </li>
+            
+            <li class="nav-item mt-3">
+                <h6 class="sidebar-heading text-muted px-3 mb-1" style="font-size: 0.75rem; letter-spacing: 0.05em; text-transform: uppercase;">
+                    沟通交流
+                </h6>
+            </li>
+            
+            <li class="nav-item">
+                <a class="nav-link {% if 'message' in request.endpoint %}active{% endif %}" href="{{ url_for('parent.messages') }}">
+                    <i class="bi bi-envelope"></i> 消息中心
+                    {% set unread_count = namespace(value=0) %}
+                    {% if current_user.is_authenticated and current_user.role == 'parent' %}
+                        {% set parent = current_user.parent %}
+                        {% if parent %}
+                            {% for student in parent.students %}
+                                {% set unread_count.value = unread_count.value + student.messages_received|selectattr('is_read', 'equalto', false)|list|length %}
+                            {% endfor %}
+                        {% endif %}
+                    {% endif %}
+                    {% if unread_count.value > 0 %}
+                        <span class="badge bg-danger rounded-pill float-end">{{ unread_count.value }}</span>
+                    {% endif %}
+                </a>
+            </li>
+        </ul>
+    </div>
+</nav>

@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}消息详情 - 家校联系平台{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        {% include 'teacher/sidebar.html' %}
+        
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 main-content">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <div>
+                    <nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-2">
+                            <li class="breadcrumb-item"><a href="{{ url_for('teacher.dashboard') }}">教师首页</a></li>
+                            <li class="breadcrumb-item"><a href="{{ url_for('teacher.messages') }}">消息中心</a></li>
+                            <li class="breadcrumb-item active">消息详情</li>
+                        </ol>
+                    </nav>
+                </div>
+                <a href="{{ url_for('teacher.messages') }}" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> 返回列表
+                </a>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5 class="mb-0">{{ message.title }}</h5>
+                        </div>
+                        <div class="col-md-6 text-end text-muted">
+                            <small>
+                                <i class="bi bi-clock"></i> {{ message.created_at.strftime('%Y年%m月%d日 %H:%M') }}
+                            </small>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-4">
+                        <div class="col-md-3">
+                            <strong class="text-muted">发送者：</strong>
+                            {% if message.sender_teacher %}
+                                教师 - {{ message.sender_teacher.name }}
+                            {% elif message.sender_parent %}
+                                家长 - {{ message.sender_parent.name }}
+                            {% else %}
+                                系统
+                            {% endif %}
+                        </div>
+                        <div class="col-md-3">
+                            <strong class="text-muted">接收者：</strong>
+                            {% if message.receiver_type == 'parent' %}
+                                家长
+                            {% elif message.receiver_type == 'teacher' %}
+                                教师
+                            {% endif %}
+                        </div>
+                        <div class="col-md-3">
+                            <strong class="text-muted">学生：</strong>
+                            {{ message.student.name }}
+                        </div>
+                        <div class="col-md-3">
+                            <strong class="text-muted">状态：</strong>
+                            {% if message.is_read %}
+                                <span class="text-success">已读</span>
+                            {% else %}
+                                <span class="text-warning">未读</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="message-content">
+                        <h6 class="text-muted mb-2">消息内容：</h6>
+                        <div class="bg-light p-4 rounded">
+                            {{ message.content }}
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer text-end">
+                    <a href="{{ url_for('teacher.send_message', student_id=message.student_id) }}" class="btn btn-primary">
+                        <i class="bi bi-reply"></i> 回复消息
+                    </a>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}

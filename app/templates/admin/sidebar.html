@@ -1,0 +1,83 @@
+<nav class="col-md-3 col-lg-2 d-md-block sidebar collapse">
+    <div class="position-sticky">
+        <ul class="nav flex-column">
+            <li class="nav-item">
+                <a class="nav-link {% if request.endpoint == 'admin.dashboard' %}active{% endif %}" href="{{ url_for('admin.dashboard') }}">
+                    <i class="bi bi-speedometer2"></i> 系统首页
+                </a>
+            </li>
+            
+            <li class="nav-item mt-3">
+                <h6 class="sidebar-heading text-muted px-3 mb-1" style="font-size: 0.75rem; letter-spacing: 0.05em; text-transform: uppercase;">
+                    用户管理
+                </h6>
+            </li>
+            
+            <li class="nav-item">
+                <a class="nav-link {% if 'user' in request.endpoint %}active{% endif %}" href="{{ url_for('admin.user_list') }}">
+                    <i class="bi bi-people"></i> 用户列表
+                </a>
+            </li>
+            
+            <li class="nav-item">
+                <a class="nav-link {% if 'pending_teachers' in request.endpoint %}active{% endif %}" href="{{ url_for('admin.pending_teachers') }}">
+                    <i class="bi bi-person-check"></i> 教师审核
+                </a>
+            </li>
+            
+            <li class="nav-item mt-3">
+                <h6 class="sidebar-heading text-muted px-3 mb-1" style="font-size: 0.75rem; letter-spacing: 0.05em; text-transform: uppercase;">
+                    基础数据
+                </h6>
+            </li>
+            
+            <li class="nav-item">
+                <a class="nav-link {% if 'school' in request.endpoint %}active{% endif %}" href="{{ url_for('admin.school_list') }}">
+                    <i class="bi bi-building"></i> 学校管理
+                </a>
+            </li>
+            
+            <li class="nav-item">
+                <a class="nav-link {% if 'class' in request.endpoint and 'admin' in request.endpoint %}active{% endif %}" href="{{ url_for('admin.class_list') }}">
+                    <i class="bi bi-grid-3x2-gap-fill"></i> 班级管理
+                </a>
+            </li>
+            
+            <li class="nav-item mt-3">
+                <h6 class="sidebar-heading text-muted px-3 mb-1" style="font-size: 0.75rem; letter-spacing: 0.05em; text-transform: uppercase;">
+                    档案管理
+                </h6>
+            </li>
+            
+            <li class="nav-item">
+                <a class="nav-link {% if 'student' in request.endpoint and 'archive' in request.endpoint %}active{% endif %}" href="{{ url_for('archive.student_list') }}">
+                    <i class="bi bi-person-lines-fill"></i> 学生档案
+                </a>
+            </li>
+            
+            <li class="nav-item">
+                <a class="nav-link {% if 'parent' in request.endpoint and 'archive' in request.endpoint %}active{% endif %}" href="{{ url_for('archive.parent_list') }}">
+                    <i class="bi bi-person-heart"></i> 家长档案
+                </a>
+            </li>
+            
+            <li class="nav-item">
+                <a class="nav-link {% if 'teacher' in request.endpoint and 'archive' in request.endpoint %}active{% endif %}" href="{{ url_for('archive.teacher_list') }}">
+                    <i class="bi bi-person-badge"></i> 教师档案
+                </a>
+            </li>
+            
+            <li class="nav-item mt-3">
+                <h6 class="sidebar-heading text-muted px-3 mb-1" style="font-size: 0.75rem; letter-spacing: 0.05em; text-transform: uppercase;">
+                    系统
+                </h6>
+            </li>
+            
+            <li class="nav-item">
+                <a class="nav-link {% if 'system_info' in request.endpoint %}active{% endif %}" href="{{ url_for('admin.system_info') }}">
+                    <i class="bi bi-info-circle"></i> 系统信息
+                </a>
+            </li>
+        </ul>
+    </div>
+</nav>

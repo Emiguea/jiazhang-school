@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}添加班级 - 家校联系平台{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        {% include 'admin/sidebar.html' %}
+        
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 main-content">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <div>
+                    <nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-2">
+                            <li class="breadcrumb-item"><a href="{{ url_for('admin.dashboard') }}">系统首页</a></li>
+                            <li class="breadcrumb-item"><a href="{{ url_for('archive.class_list') }}">班级信息</a></li>
+                            <li class="breadcrumb-item active">添加班级</li>
+                        </ol>
+                    </nav>
+                    <h1 class="h2">
+                        <i class="bi bi-building"></i> 添加班级
+                    </h1>
+                </div>
+            </div>
+            
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="card">
+                        <div class="card-body">
+                            <form method="POST">
+                                <div class="mb-3">
+                                    <label class="form-label">学校 <span class="text-danger">*</span></label>
+                                    <select class="form-select" name="school_id" required>
+                                        <option value="">请选择学校</option>
+                                        {% for s in schools %}
+                                            <option value="{{ s.id }}">{{ s.name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">年级 <span class="text-danger">*</span></label>
+                                        <select class="form-select" name="grade" required>
+                                            <option value="">请选择年级</option>
+                                            <option value="一">一年级</option>
+                                            <option value="二">二年级</option>
+                                            <option value="三">三年级</option>
+                                            <option value="四">四年级</option>
+                                            <option value="五">五年级</option>
+                                            <option value="六">六年级</option>
+                                            <option value="七">七年级</option>
+                                            <option value="八">八年级</option>
+                                            <option value="九">九年级</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">班级 <span class="text-danger">*</span></label>
+                                        <select class="form-select" name="name" required>
+                                            <option value="">请选择班级</option>
+                                            <option value="1">1班</option>
+                                            <option value="2">2班</option>
+                                            <option value="3">3班</option>
+                                            <option value="4">4班</option>
+                                            <option value="5">5班</option>
+                                            <option value="6">6班</option>
+                                            <option value="7">7班</option>
+                                            <option value="8">8班</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">班主任</label>
+                                    <select class="form-select" name="head_teacher_id">
+                                        <option value="">请选择班主任</option>
+                                        {% for t in teachers %}
+                                            <option value="{{ t.id }}">{{ t.name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                
+                                <div class="d-grid gap-2">
+                                    <button type="submit" class="btn btn-primary btn-lg">
+                                        <i class="bi bi-save"></i> 添加班级
+                                    </button>
+                                    <a href="{{ url_for('archive.class_list') }}" class="btn btn-secondary">
+                                        <i class="bi bi-arrow-left"></i> 取消
+                                    </a>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}

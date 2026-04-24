@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}班级信息 - 家校联系平台{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        {% if current_user.role == 'admin' %}
+            {% include 'admin/sidebar.html' %}
+        {% elif current_user.role == 'teacher' %}
+            {% include 'teacher/sidebar.html' %}
+        {% endif %}
+        
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 main-content">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">
+                    <i class="bi bi-building"></i> 班级信息
+                </h1>
+                {% if current_user.role == 'admin' %}
+                <a href="{{ url_for('archive.class_add') }}" class="btn btn-primary">
+                    <i class="bi bi-plus"></i> 添加班级
+                </a>
+                {% endif %}
+            </div>
+            
+            <div class="card">
+                <div class="card-body">
+                    {% if classes %}
+                        <div class="row">
+                            {% for cls in classes %}
+                            <div class="col-md-4 mb-4">
+                                <div class="card bg-light h-100">
+                                    <div class="card-body">
+                                        <h5 class="card-title">
+                                            <i class="bi bi-people"></i> {{ cls.grade }}年级{{ cls.name }}班
+                                        </h5>
+                                        <p class="card-text">
+                                            <small class="text-muted">
+                                                学校：{{ cls.school.name if cls.school else '未指定' }}
+                                            </small>
+                                        </p>
+                                        <p class="card-text">
+                                            <small class="text-muted">
+                                                班主任：{% if cls.head_teacher %}{{ cls.head_teacher.name }}{% else %}未指定{% endif %}
+                                            </small>
+                                        </p>
+                                        <p class="card-text">
+                                            <span class="badge bg-primary">{{ cls.students|length }} 名学生</span>
+                                        </p>
+                                        <a href="{{ url_for('archive.class_detail', class_id=cls.id) }}" class="btn btn-outline-primary btn-sm">
+                                            <i class="bi bi-eye"></i> 查看详情
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted text-center mb-0">暂无班级</p>
+                    {% endif %}
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}

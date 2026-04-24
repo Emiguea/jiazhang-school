@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}班级详情 - 家校联系平台{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        {% include 'teacher/sidebar.html' %}
+        
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 main-content">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <div>
+                    <nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-2">
+                            <li class="breadcrumb-item"><a href="{{ url_for('teacher.dashboard') }}">教师首页</a></li>
+                            <li class="breadcrumb-item active">班级详情</li>
+                        </ol>
+                    </nav>
+                    <h1 class="h2">
+                        <i class="bi bi-building"></i> {{ class_obj.grade }}年级{{ class_obj.name }}班
+                    </h1>
+                </div>
+            </div>
+            
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <div class="stat-card">
+                        <i class="bi bi-people" style="font-size: 2rem;"></i>
+                        <h3 class="mt-2">{{ students|length }}</h3>
+                        <p>学生人数</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stat-card green">
+                        <i class="bi bi-person-check" style="font-size: 2rem;"></i>
+                        <h3 class="mt-2">{{ students|selectattr('status', 'equalto', 'active')|list|length }}</h3>
+                        <p>在校学生</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stat-card orange">
+                        <i class="bi bi-person" style="font-size: 2rem;"></i>
+                        <h3 class="mt-2">
+                            {% if class_obj.head_teacher %}
+                                {{ class_obj.head_teacher.name }}
+                            {% else %}
+                                未指定
+                            {% endif %}
+                        </h3>
+                        <p>班主任</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span><i class="bi bi-people"></i> 学生名单</span>
+                    <div class="btn-group">
+                        <a href="{{ url_for('teacher.attendance', class_id=class_obj.id) }}" class="btn btn-outline-primary btn-sm">
+                            <i class="bi bi-check-square"></i> 考勤
+                        </a>
+                        <a href="{{ url_for('teacher.performance', class_id=class_obj.id) }}" class="btn btn-outline-secondary btn-sm">
+                            <i class="bi bi-star"></i> 表现
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if students %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>学号</th>
+                                        <th>姓名</th>
+                                        <th>性别</th>
+                                        <th>出生日期</th>
+                                        <th>入学日期</th>
+                                        <th>状态</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for student in students %}
+                                    <tr>
+                                        <td>{{ student.student_number }}</td>
+                                        <td><strong>{{ student.name }}</strong></td>
+                                        <td>{{ student.gender or '未填写' }}</td>
+                                        <td>{{ student.birth_date or '未填写' }}</td>
+                                        <td>{{ student.enrollment_date or '未填写' }}</td>
+                                        <td>
+                                            {% if student.status == 'active' %}
+                                                <span class="badge bg-success">在校</span>
+                                            {% elif student.status == 'inactive' %}
+                                                <span class="badge bg-secondary">离校</span>
+                                            {% elif student.status == 'suspended' %}
+                                                <span class="badge bg-warning">休学</span>
+                                            {% else %}
+                                                <span class="badge bg-info">{{ student.status }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <a href="{{ url_for('archive.student_detail', student_id=student.id) }}" class="btn btn-outline-primary btn-sm">
+                                                <i class="bi bi-eye"></i> 详情
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-muted text-center mb-0">暂无学生</p>
+                    {% endif %}
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}

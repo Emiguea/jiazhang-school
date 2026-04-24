@@ -1,0 +1,72 @@
+<nav class="col-md-3 col-lg-2 d-md-block sidebar collapse">
+    <div class="position-sticky">
+        <ul class="nav flex-column">
+            <li class="nav-item">
+                <a class="nav-link {% if request.endpoint == 'teacher.dashboard' %}active{% endif %}" href="{{ url_for('teacher.dashboard') }}">
+                    <i class="bi bi-speedometer2"></i> 教师首页
+                </a>
+            </li>
+            
+            <li class="nav-item mt-3">
+                <h6 class="sidebar-heading text-muted px-3 mb-1" style="font-size: 0.75rem; letter-spacing: 0.05em; text-transform: uppercase;">
+                    班级管理
+                </h6>
+            </li>
+            
+            <li class="nav-item">
+                <a class="nav-link {% if 'attendance' in request.endpoint %}active{% endif %}" href="{{ url_for('teacher.attendance') }}">
+                    <i class="bi bi-check-square"></i> 考勤管理
+                </a>
+            </li>
+            
+            <li class="nav-item">
+                <a class="nav-link {% if 'performance' in request.endpoint %}active{% endif %}" href="{{ url_for('teacher.performance') }}">
+                    <i class="bi bi-star"></i> 课堂表现
+                </a>
+            </li>
+            
+            <li class="nav-item">
+                <a class="nav-link {% if 'grade' in request.endpoint %}active{% endif %}" href="{{ url_for('teacher.grade') }}">
+                    <i class="bi bi-journal-text"></i> 成绩管理
+                </a>
+            </li>
+            
+            <li class="nav-item mt-3">
+                <h6 class="sidebar-heading text-muted px-3 mb-1" style="font-size: 0.75rem; letter-spacing: 0.05em; text-transform: uppercase;">
+                    档案管理
+                </h6>
+            </li>
+            
+            <li class="nav-item">
+                <a class="nav-link {% if 'student' in request.endpoint and 'archive' in request.endpoint %}active{% endif %}" href="{{ url_for('archive.student_list') }}">
+                    <i class="bi bi-people"></i> 学生档案
+                </a>
+            </li>
+            
+            <li class="nav-item">
+                <a class="nav-link {% if 'class' in request.endpoint and 'archive' in request.endpoint %}active{% endif %}" href="{{ url_for('archive.class_list') }}">
+                    <i class="bi bi-building"></i> 班级信息
+                </a>
+            </li>
+            
+            <li class="nav-item mt-3">
+                <h6 class="sidebar-heading text-muted px-3 mb-1" style="font-size: 0.75rem; letter-spacing: 0.05em; text-transform: uppercase;">
+                    沟通交流
+                </h6>
+            </li>
+            
+            <li class="nav-item">
+                <a class="nav-link {% if 'message' in request.endpoint %}active{% endif %}" href="{{ url_for('teacher.messages') }}">
+                    <i class="bi bi-envelope"></i> 消息中心
+                    {% set unread_count = namespace(value=0) %}
+                    {% if current_user.is_authenticated and current_user.role == 'teacher' %}
+                        {% set unread_count.value = current_user.teacher.messages_sent|length %}
+                        {% if current_user.teacher %}
+                            {% set unread_count = namespace(value=0) %}
+                        {% endif %}
+                    {% endif %}
+                </a>
+            </li>
+        </ul>
+    </div>
+</nav>

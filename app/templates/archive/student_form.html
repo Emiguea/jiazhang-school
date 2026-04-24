@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}{% if student %}编辑学生{% else %}添加学生{% endif %} - 家校联系平台{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        {% if current_user.role == 'admin' %}
+            {% include 'admin/sidebar.html' %}
+        {% elif current_user.role == 'teacher' %}
+            {% include 'teacher/sidebar.html' %}
+        {% endif %}
+        
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 main-content">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <div>
+                    <nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-2">
+                            <li class="breadcrumb-item">
+                                {% if current_user.role == 'admin' %}
+                                    <a href="{{ url_for('admin.dashboard') }}">系统首页</a>
+                                {% else %}
+                                    <a href="{{ url_for('teacher.dashboard') }}">教师首页</a>
+                                {% endif %}
+                            </li>
+                            <li class="breadcrumb-item"><a href="{{ url_for('archive.student_list') }}">学生档案</a></li>
+                            <li class="breadcrumb-item active">{% if student %}编辑学生{% else %}添加学生{% endif %}</li>
+                        </ol>
+                    </nav>
+                    <h1 class="h2">
+                        <i class="bi bi-person-lines-fill"></i> {% if student %}编辑学生{% else %}添加学生{% endif %}
+                    </h1>
+                </div>
+            </div>
+            
+            <div class="row justify-content-center">
+                <div class="col-lg-10">
+                    <form method="POST">
+                        <div class="card mb-4">
+                            <div class="card-header">
+                                <i class="bi bi-info-circle"></i> 基本信息
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label">学号 <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" name="student_number" placeholder="请输入学号" value="{{ student.student_number if student else '' }}" required>
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label">姓名 <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" name="name" placeholder="请输入姓名" value="{{ student.name if student else '' }}" required>
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label">性别</label>
+                                        <select class="form-select" name="gender">
+                                            <option value="">请选择</option>
+                                            <option value="男" {% if student and student.gender == '男' %}selected{% endif %}>男</option>
+                                            <option value="女" {% if student and student.gender == '女' %}selected{% endif %}>女</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                
+                                <div class="row">
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label">班级 <span class="text-danger">*</span></label>
+                                        <select class="form-select" name="class_id" required>
+                                            <option value="">请选择班级</option>
+                                            {% for cls in classes %}
+                                                <option value="{{ cls.id }}" {% if student and student.class_id == cls.id %}selected{% endif %}>
+                                                    {{ cls.grade }}年级{{ cls.name }}班 - {{ cls.school.name if cls.school else '' }}
+                                                </option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label">出生日期</label>
+                                        <input type="date" class="form-control" name="birth_date" value="{{ student.birth_date if student and student.birth_date else '' }}">
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label">国籍</label>
+                                        <input type="text" class="form-control" name="nationality" placeholder="请输入国籍" value="{{ student.nationality if student else '' }}">
+                                    </div>
+                                </div>
+                                
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">身份证号</label>
+                                        <input type="text" class="form-control" name="id_card" placeholder="请输入身份证号" value="{{ student.id_card if student else '' }}">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">家庭住址</label>
+                                        <input type="text" class="form-control" name="address" placeholder="请输入家庭住址" value="{{ student.address if student else '' }}">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{{ url_for('archive.student_list') }}" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left"></i> 取消
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-save"></i> {% if student %}保存修改{% else %}添加学生{% endif %}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}

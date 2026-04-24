@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}家长档案 - 家校联系平台{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        {% if current_user.role == 'admin' %}
+            {% include 'admin/sidebar.html' %}
+        {% elif current_user.role == 'teacher' %}
+            {% include 'teacher/sidebar.html' %}
+        {% endif %}
+        
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 main-content">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">
+                    <i class="bi bi-person-heart"></i> 家长档案
+                </h1>
+            </div>
+            
+            <div class="card mb-4">
+                <div class="card-body">
+                    <form method="GET" class="row g-3 align-items-end">
+                        <div class="col-md-6">
+                            <label class="form-label">搜索</label>
+                            <input type="text" class="form-control" name="search" placeholder="姓名/电话" value="{{ search }}">
+                        </div>
+                        <div class="col-md-6">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="bi bi-search"></i> 查询
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-body">
+                    {% if parents %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>姓名</th>
+                                        <th>性别</th>
+                                        <th>电话</th>
+                                        <th>关联学生</th>
+                                        <th>注册时间</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for parent in parents %}
+                                    <tr>
+                                        <td>{{ parent.id }}</td>
+                                        <td><strong>{{ parent.name }}</strong></td>
+                                        <td>{{ parent.gender or '未填写' }}</td>
+                                        <td>{{ parent.phone or '未填写' }}</td>
+                                        <td>
+                                            {% if parent.students %}
+                                                {% for student in parent.students %}
+                                                    <a href="{{ url_for('archive.student_detail', student_id=student.id) }}" class="me-2">
+                                                        {{ student.name }}
+                                                    </a>
+                                                {% endfor %}
+                                            {% else %}
+                                                <span class="text-muted">未关联</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ parent.created_at.strftime('%Y-%m-%d') }}</td>
+                                        <td>
+                                            <a href="{{ url_for('archive.parent_detail', parent_id=parent.id) }}" class="btn btn-outline-primary btn-sm">
+                                                <i class="bi bi-eye"></i> 详情
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        {% if pagination.pages > 1 %}
+                        <nav aria-label="Page navigation">
+                            <ul class="pagination justify-content-center">
+                                {% if pagination.has_prev %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="{{ url_for('archive.parent_list', page=pagination.prev_num, search=search) }}">
+                                            上一页
+                                        </a>
+                                    </li>
+                                {% endif %}
+                                
+                                {% for page_num in pagination.iter_pages() %}
+                                    {% if page_num %}
+                                        <li class="page-item {% if page_num == pagination.page %}active{% endif %}">
+                                            <a class="page-link" href="{{ url_for('archive.parent_list', page=page_num, search=search) }}">
+                                                {{ page_num }}
+                                            </a>
+                                        </li>
+                                    {% endif %}
+                                {% endfor %}
+                                
+                                {% if pagination.has_next %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="{{ url_for('archive.parent_list', page=pagination.next_num, search=search) }}">
+                                            下一页
+                                        </a>
+                                    </li>
+                                {% endif %}
+                            </ul>
+                        </nav>
+                        {% endif %}
+                    {% else %}
+                        <p class="text-muted text-center mb-0">暂无家长档案</p>
+                    {% endif %}
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}

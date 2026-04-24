@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}表现记录 - 家校联系平台{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        {% include 'teacher/sidebar.html' %}
+        
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 main-content">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <div>
+                    <nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-2">
+                            <li class="breadcrumb-item"><a href="{{ url_for('teacher.dashboard') }}">教师首页</a></li>
+                            <li class="breadcrumb-item active">表现记录</li>
+                        </ol>
+                    </nav>
+                    <h1 class="h2">
+                        <i class="bi bi-star"></i> 表现记录
+                    </h1>
+                </div>
+                <a href="{{ url_for('teacher.performance') }}" class="btn btn-primary">
+                    <i class="bi bi-plus"></i> 新建记录
+                </a>
+            </div>
+            
+            {% if performances %}
+                {% for p in performances %}
+                <div class="card mb-3">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>{{ p.student.name }}</strong>
+                            <span class="text-muted ms-2">
+                                {{ p.record_date.strftime('%Y年%m月%d日') }}
+                                {% if p.subject %}| {{ p.subject }}{% endif %}
+                                {% if p.category %}| {{ p.category }}{% endif %}
+                            </span>
+                        </div>
+                        <div>
+                            {% if p.rating == 'excellent' %}
+                                <span class="badge badge-excellent fs-6">优秀</span>
+                            {% elif p.rating == 'good' %}
+                                <span class="badge badge-good fs-6">良好</span>
+                            {% elif p.rating == 'needs_improvement' %}
+                                <span class="badge badge-needs-improvement fs-6">需改进</span>
+                            {% endif %}
+                            {% if not p.is_public %}
+                                <span class="badge bg-secondary ms-2">私有</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">{{ p.content }}</p>
+                        <div class="text-muted small">
+                            <i class="bi bi-person"></i> 记录教师：{{ p.teacher.name if p.teacher else '未知' }}
+                            {% if p.is_public %}
+                                <span class="ms-3"><i class="bi bi-eye"></i> 家长可见</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+                
+                {% if pagination.pages > 1 %}
+                <nav aria-label="Page navigation">
+                    <ul class="pagination justify-content-center">
+                        {% if pagination.has_prev %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('teacher.performance_list', page=pagination.prev_num, student_id=student_id) }}">
+                                    上一页
+                                </a>
+                            </li>
+                        {% endif %}
+                        
+                        {% for page_num in pagination.iter_pages() %}
+                            {% if page_num %}
+                                <li class="page-item {% if page_num == pagination.page %}active{% endif %}">
+                                    <a class="page-link" href="{{ url_for('teacher.performance_list', page=page_num, student_id=student_id) }}">
+                                        {{ page_num }}
+                                    </a>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% if pagination.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('teacher.performance_list', page=pagination.next_num, student_id=student_id) }}">
+                                    下一页
+                                </a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
+            {% else %}
+                <div class="card">
+                    <div class="card-body text-center py-5">
+                        <i class="bi bi-star" style="font-size: 3rem; color: #ccc;"></i>
+                        <h4 class="mt-3 text-muted">暂无表现记录</h4>
+                        <p class="text-muted">
+                            <a href="{{ url_for('teacher.performance') }}" class="text-primary">点击此处</a> 新建表现记录
+                        </p>
+                    </div>
+                </div>
+            {% endif %}
+        </main>
+    </div>
+</div>
+{% endblock %}

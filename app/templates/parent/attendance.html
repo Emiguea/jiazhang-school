@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}考勤记录 - {{ student.name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        {% include 'parent/sidebar.html' %}
+        
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 main-content">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <div>
+                    <nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-2">
+                            <li class="breadcrumb-item"><a href="{{ url_for('parent.dashboard') }}">家长首页</a></li>
+                            <li class="breadcrumb-item"><a href="{{ url_for('parent.student_overview', student_id=student.id) }}">{{ student.name }}</a></li>
+                            <li class="breadcrumb-item active">考勤记录</li>
+                        </ol>
+                    </nav>
+                    <h1 class="h2">
+                        <i class="bi bi-clock-history"></i> 考勤记录 - {{ student.name }}
+                    </h1>
+                </div>
+            </div>
+            
+            <div class="card mb-4">
+                <div class="card-body">
+                    <form method="GET" class="row g-3 align-items-end">
+                        <div class="col-md-4">
+                            <label class="form-label">开始日期</label>
+                            <input type="date" class="form-control" name="start_date" value="{{ start_date }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">结束日期</label>
+                            <input type="date" class="form-control" name="end_date" value="{{ end_date }}">
+                        </div>
+                        <div class="col-md-4">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="bi bi-search"></i> 查询
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-body">
+                    {% if attendances %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>日期</th>
+                                        <th>星期</th>
+                                        <th>到校时间</th>
+                                        <th>离校时间</th>
+                                        <th>状态</th>
+                                        <th>备注</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for attendance in attendances %}
+                                    <tr>
+                                        <td>{{ attendance.date.strftime('%Y-%m-%d') }}</td>
+                                        <td>{{ ['周日','周一','周二','周三','周四','周五','周六'][attendance.date.weekday()] }}</td>
+                                        <td>
+                                            {% if attendance.arrival_time %}
+                                                {{ attendance.arrival_time.strftime('%H:%M') }}
+                                            {% else %}
+                                                <span class="text-muted">-</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if attendance.departure_time %}
+                                                {{ attendance.departure_time.strftime('%H:%M') }}
+                                            {% else %}
+                                                <span class="text-muted">-</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if attendance.status == 'present' %}
+                                                <span class="badge badge-present">正常</span>
+                                            {% elif attendance.status == 'absent' %}
+                                                <span class="badge badge-absent">缺勤</span>
+                                            {% elif attendance.status == 'late' %}
+                                                <span class="badge badge-late">迟到</span>
+                                            {% elif attendance.status == 'early_leave' %}
+                                                <span class="badge bg-warning text-dark">早退</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ attendance.notes or '-' }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        {% if pagination.pages > 1 %}
+                        <nav aria-label="Page navigation">
+                            <ul class="pagination justify-content-center">
+                                {% if pagination.has_prev %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="{{ url_for('parent.student_attendance', student_id=student.id, page=pagination.prev_num, start_date=start_date, end_date=end_date) }}">
+                                            上一页
+                                        </a>
+                                    </li>
+                                {% endif %}
+                                
+                                {% for page_num in pagination.iter_pages() %}
+                                    {% if page_num %}
+                                        <li class="page-item {% if page_num == pagination.page %}active{% endif %}">
+                                            <a class="page-link" href="{{ url_for('parent.student_attendance', student_id=student.id, page=page_num, start_date=start_date, end_date=end_date) }}">
+                                                {{ page_num }}
+                                            </a>
+                                        </li>
+                                    {% endif %}
+                                {% endfor %}
+                                
+                                {% if pagination.has_next %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="{{ url_for('parent.student_attendance', student_id=student.id, page=pagination.next_num, start_date=start_date, end_date=end_date) }}">
+                                            下一页
+                                        </a>
+                                    </li>
+                                {% endif %}
+                            </ul>
+                        </nav>
+                        {% endif %}
+                    {% else %}
+                        <p class="text-muted text-center mb-0">暂无考勤记录</p>
+                    {% endif %}
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}

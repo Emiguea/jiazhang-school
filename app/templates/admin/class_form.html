@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}{% if class_obj %}编辑班级{% else %}添加班级{% endif %} - 家校联系平台{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        {% include 'admin/sidebar.html' %}
+        
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 main-content">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <div>
+                    <nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-2">
+                            <li class="breadcrumb-item"><a href="{{ url_for('admin.dashboard') }}">系统首页</a></li>
+                            <li class="breadcrumb-item"><a href="{{ url_for('admin.class_list') }}">班级管理</a></li>
+                            <li class="breadcrumb-item active">{% if class_obj %}编辑班级{% else %}添加班级{% endif %}</li>
+                        </ol>
+                    </nav>
+                    <h1 class="h2">
+                        <i class="bi bi-grid-3x2-gap-fill"></i> {% if class_obj %}编辑班级{% else %}添加班级{% endif %}
+                    </h1>
+                </div>
+            </div>
+            
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="card">
+                        <div class="card-body">
+                            <form method="POST">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">学校 <span class="text-danger">*</span></label>
+                                        <select class="form-select" name="school_id" required>
+                                            <option value="">请选择学校</option>
+                                            {% for s in schools %}
+                                                <option value="{{ s.id }}" {% if class_obj and class_obj.school_id == s.id %}selected{% endif %}>
+                                                    {{ s.name }}
+                                                </option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">年级 <span class="text-danger">*</span></label>
+                                        <select class="form-select" name="grade" required>
+                                            <option value="">请选择年级</option>
+                                            <option value="一" {% if class_obj and class_obj.grade == '一' %}selected{% endif %}>一年级</option>
+                                            <option value="二" {% if class_obj and class_obj.grade == '二' %}selected{% endif %}>二年级</option>
+                                            <option value="三" {% if class_obj and class_obj.grade == '三' %}selected{% endif %}>三年级</option>
+                                            <option value="四" {% if class_obj and class_obj.grade == '四' %}selected{% endif %}>四年级</option>
+                                            <option value="五" {% if class_obj and class_obj.grade == '五' %}selected{% endif %}>五年级</option>
+                                            <option value="六" {% if class_obj and class_obj.grade == '六' %}selected{% endif %}>六年级</option>
+                                            <option value="七" {% if class_obj and class_obj.grade == '七' %}selected{% endif %}>七年级</option>
+                                            <option value="八" {% if class_obj and class_obj.grade == '八' %}selected{% endif %}>八年级</option>
+                                            <option value="九" {% if class_obj and class_obj.grade == '九' %}selected{% endif %}>九年级</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">班级 <span class="text-danger">*</span></label>
+                                        <select class="form-select" name="name" required>
+                                            <option value="">请选择班级</option>
+                                            <option value="1" {% if class_obj and class_obj.name == '1' %}selected{% endif %}>1班</option>
+                                            <option value="2" {% if class_obj and class_obj.name == '2' %}selected{% endif %}>2班</option>
+                                            <option value="3" {% if class_obj and class_obj.name == '3' %}selected{% endif %}>3班</option>
+                                            <option value="4" {% if class_obj and class_obj.name == '4' %}selected{% endif %}>4班</option>
+                                            <option value="5" {% if class_obj and class_obj.name == '5' %}selected{% endif %}>5班</option>
+                                            <option value="6" {% if class_obj and class_obj.name == '6' %}selected{% endif %}>6班</option>
+                                            <option value="7" {% if class_obj and class_obj.name == '7' %}selected{% endif %}>7班</option>
+                                            <option value="8" {% if class_obj and class_obj.name == '8' %}selected{% endif %}>8班</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">班主任</label>
+                                        <select class="form-select" name="head_teacher_id">
+                                            <option value="">请选择班主任</option>
+                                            {% for t in teachers %}
+                                                <option value="{{ t.id }}" {% if class_obj and class_obj.head_teacher_id == t.id %}selected{% endif %}>
+                                                    {{ t.name }}
+                                                </option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                </div>
+                                
+                                <div class="d-grid gap-2">
+                                    <button type="submit" class="btn btn-primary btn-lg">
+                                        <i class="bi bi-save"></i> {% if class_obj %}保存修改{% else %}添加班级{% endif %}
+                                    </button>
+                                    <a href="{{ url_for('admin.class_list') }}" class="btn btn-secondary">
+                                        <i class="bi bi-arrow-left"></i> 取消
+                                    </a>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}
