@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}系统信息 - 家校联系平台{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        {% include 'admin/sidebar.html' %}
+        
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 main-content">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">
+                    <i class="bi bi-info-circle"></i> 系统信息
+                </h1>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <i class="bi bi-database"></i> 数据库统计
+                        </div>
+                        <div class="card-body">
+                            <div class="list-group list-group-flush">
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    用户总数
+                                    <span class="badge bg-primary rounded-pill">{{ db_stats.users }}</span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    学生总数
+                                    <span class="badge bg-success rounded-pill">{{ db_stats.students }}</span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    家长总数
+                                    <span class="badge bg-info rounded-pill">{{ db_stats.parents }}</span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    教师总数
+                                    <span class="badge bg-warning rounded-pill">{{ db_stats.teachers }}</span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    班级总数
+                                    <span class="badge bg-danger rounded-pill">{{ db_stats.classes }}</span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    学校总数
+                                    <span class="badge bg-secondary rounded-pill">{{ db_stats.schools }}</span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    考勤记录
+                                    <span class="badge bg-primary rounded-pill">{{ db_stats.attendances }}</span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    成绩记录
+                                    <span class="badge bg-success rounded-pill">{{ db_stats.grades }}</span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    表现记录
+                                    <span class="badge bg-info rounded-pill">{{ db_stats.performances }}</span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    消息总数
+                                    <span class="badge bg-warning rounded-pill">{{ db_stats.messages }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <i class="bi bi-gear"></i> 系统配置
+                        </div>
+                        <div class="card-body">
+                            <div class="list-group list-group-flush">
+                                <div class="list-group-item">
+                                    <strong>数据库：</strong>
+                                    <span class="text-muted">{{ config.SQLALCHEMY_DATABASE_URI }}</span>
+                                </div>
+                                <div class="list-group-item">
+                                    <strong>上传目录：</strong>
+                                    <span class="text-muted">{{ config.UPLOAD_FOLDER }}</span>
+                                </div>
+                                <div class="list-group-item">
+                                    <strong>最大文件大小：</strong>
+                                    <span class="text-muted">{{ (config.MAX_CONTENT_LENGTH / 1024 / 1024) }} MB</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="bi bi-lightning"></i> 快捷操作
+                        </div>
+                        <div class="card-body">
+                            <div class="d-grid gap-2">
+                                <a href="{{ url_for('admin.user_list') }}" class="btn btn-outline-primary">
+                                    <i class="bi bi-people"></i> 管理用户
+                                </a>
+                                <a href="{{ url_for('archive.student_list') }}" class="btn btn-outline-success">
+                                    <i class="bi bi-person-lines-fill"></i> 学生档案
+                                </a>
+                                <a href="{{ url_for('admin.school_list') }}" class="btn btn-outline-info">
+                                    <i class="bi bi-building"></i> 学校管理
+                                </a>
+                                <a href="{{ url_for('admin.class_list') }}" class="btn btn-outline-warning">
+                                    <i class="bi bi-grid-3x2-gap-fill"></i> 班级管理
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}

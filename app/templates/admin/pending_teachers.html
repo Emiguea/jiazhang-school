@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}教师审核 - 家校联系平台{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        {% include 'admin/sidebar.html' %}
+        
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 main-content">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">
+                    <i class="bi bi-person-check"></i> 教师列表
+                </h1>
+            </div>
+            
+            <div class="card">
+                <div class="card-body">
+                    {% if pending_teachers %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>教师姓名</th>
+                                        <th>用户名</th>
+                                        <th>性别</th>
+                                        <th>电话</th>
+                                        <th>学校</th>
+                                        <th>是否班主任</th>
+                                        <th>状态</th>
+                                        <th>注册时间</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in pending_teachers %}
+                                    <tr>
+                                        <td>{{ item.teacher.id }}</td>
+                                        <td><strong>{{ item.teacher.name }}</strong></td>
+                                        <td>{{ item.user.username }}</td>
+                                        <td>{{ item.teacher.gender or '-' }}</td>
+                                        <td>{{ item.teacher.phone or '-' }}</td>
+                                        <td>{{ item.teacher.school.name if item.teacher.school else '-' }}</td>
+                                        <td>
+                                            {% if item.teacher.is_head_teacher %}
+                                                <span class="text-success">是</span>
+                                            {% else %}
+                                                <span class="text-muted">否</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if item.user.is_active %}
+                                                <span class="text-success">正常</span>
+                                            {% else %}
+                                                <span class="text-danger">已禁用</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ item.user.created_at.strftime('%Y-%m-%d') }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-muted text-center mb-0">暂无教师</p>
+                    {% endif %}
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}

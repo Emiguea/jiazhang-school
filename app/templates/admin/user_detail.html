@@ -1,0 +1,231 @@
+{% extends "base.html" %}
+
+{% block title %}用户详情 - 家校联系平台{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        {% include 'admin/sidebar.html' %}
+        
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 main-content">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <div>
+                    <nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-2">
+                            <li class="breadcrumb-item"><a href="{{ url_for('admin.dashboard') }}">系统首页</a></li>
+                            <li class="breadcrumb-item"><a href="{{ url_for('admin.user_list') }}">用户列表</a></li>
+                            <li class="breadcrumb-item active">用户详情</li>
+                        </ol>
+                    </nav>
+                </div>
+                <a href="{{ url_for('admin.user_list') }}" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> 返回列表
+                </a>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <i class="bi bi-person"></i> 用户信息
+                        </div>
+                        <div class="card-body">
+                            <div class="row mb-3">
+                                <div class="col-md-4">
+                                    <strong class="text-muted">用户名：</strong>
+                                </div>
+                                <div class="col-md-8">
+                                    {{ user.username }}
+                                </div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-md-4">
+                                    <strong class="text-muted">邮箱：</strong>
+                                </div>
+                                <div class="col-md-8">
+                                    {{ user.email or '未填写' }}
+                                </div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-md-4">
+                                    <strong class="text-muted">手机号：</strong>
+                                </div>
+                                <div class="col-md-8">
+                                    {{ user.phone or '未填写' }}
+                                </div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-md-4">
+                                    <strong class="text-muted">角色：</strong>
+                                </div>
+                                <div class="col-md-8">
+                                    {% if user.role == 'admin' %}
+                                        <span class="badge bg-danger">管理员</span>
+                                    {% elif user.role == 'teacher' %}
+                                        <span class="badge bg-primary">教师</span>
+                                    {% elif user.role == 'parent' %}
+                                        <span class="badge bg-success">家长</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-md-4">
+                                    <strong class="text-muted">状态：</strong>
+                                </div>
+                                <div class="col-md-8">
+                                    {% if user.is_active %}
+                                        <span class="text-success">正常</span>
+                                    {% else %}
+                                        <span class="text-danger">已禁用</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-md-4">
+                                    <strong class="text-muted">注册时间：</strong>
+                                </div>
+                                <div class="col-md-8">
+                                    {{ user.created_at.strftime('%Y年%m月%d日 %H:%M') }}
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <strong class="text-muted">最后更新：</strong>
+                                </div>
+                                <div class="col-md-8">
+                                    {{ user.updated_at.strftime('%Y年%m月%d日 %H:%M') if user.updated_at else '-' }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    {% if teacher %}
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <i class="bi bi-person-badge"></i> 教师信息
+                        </div>
+                        <div class="card-body">
+                            <div class="row mb-3">
+                                <div class="col-md-4">
+                                    <strong class="text-muted">姓名：</strong>
+                                </div>
+                                <div class="col-md-8">
+                                    {{ teacher.name }}
+                                </div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-md-4">
+                                    <strong class="text-muted">性别：</strong>
+                                </div>
+                                <div class="col-md-8">
+                                    {{ teacher.gender or '未填写' }}
+                                </div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-md-4">
+                                    <strong class="text-muted">是否班主任：</strong>
+                                </div>
+                                <div class="col-md-8">
+                                    {% if teacher.is_head_teacher %}
+                                        <span class="text-success">是</span>
+                                    {% else %}
+                                        <span class="text-muted">否</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if parent %}
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <i class="bi bi-person-heart"></i> 家长信息
+                        </div>
+                        <div class="card-body">
+                            <div class="row mb-3">
+                                <div class="col-md-4">
+                                    <strong class="text-muted">姓名：</strong>
+                                </div>
+                                <div class="col-md-8">
+                                    {{ parent.name }}
+                                </div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-md-4">
+                                    <strong class="text-muted">性别：</strong>
+                                </div>
+                                <div class="col-md-8">
+                                    {{ parent.gender or '未填写' }}
+                                </div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-md-4">
+                                    <strong class="text-muted">与学生关系：</strong>
+                                </div>
+                                <div class="col-md-8">
+                                    {{ parent.relation_to_student or '未填写' }}
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <strong class="text-muted">关联学生：</strong>
+                                </div>
+                                <div class="col-md-8">
+                                    {% if parent.students %}
+                                        {% for student in parent.students %}
+                                            <a href="{{ url_for('archive.student_detail', student_id=student.id) }}" class="me-2">
+                                                {{ student.name }}
+                                            </a>
+                                        {% endfor %}
+                                    {% else %}
+                                        <span class="text-muted">未关联</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <i class="bi bi-gear"></i> 操作
+                        </div>
+                        <div class="card-body">
+                            <form method="POST" action="{{ url_for('admin.toggle_user_status', user_id=user.id) }}" class="mb-3">
+                                <button type="submit" class="btn {% if user.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %} w-100" {% if user.role == 'admin' %}disabled{% endif %}>
+                                    {% if user.is_active %}
+                                        <i class="bi bi-ban"></i> 禁用用户
+                                    {% else %}
+                                        <i class="bi bi-check-circle"></i> 启用用户
+                                    {% endif %}
+                                </button>
+                                {% if user.role == 'admin' %}
+                                    <small class="text-muted">管理员账户不可禁用</small>
+                                {% endif %}
+                            </form>
+                            
+                            {% if user.role != 'admin' %}
+                            <form method="POST" action="{{ url_for('admin.change_user_role', user_id=user.id) }}">
+                                <div class="mb-3">
+                                    <label class="form-label">更改角色</label>
+                                    <select class="form-select" name="role">
+                                        <option value="parent" {% if user.role == 'parent' %}selected{% endif %}>家长</option>
+                                        <option value="teacher" {% if user.role == 'teacher' %}selected{% endif %}>教师</option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100">
+                                    <i class="bi bi-arrow-right-circle"></i> 更改角色
+                                </button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}

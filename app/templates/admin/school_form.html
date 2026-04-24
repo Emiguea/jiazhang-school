@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}{% if school %}编辑学校{% else %}添加学校{% endif %} - 家校联系平台{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        {% include 'admin/sidebar.html' %}
+        
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 main-content">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <div>
+                    <nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-2">
+                            <li class="breadcrumb-item"><a href="{{ url_for('admin.dashboard') }}">系统首页</a></li>
+                            <li class="breadcrumb-item"><a href="{{ url_for('admin.school_list') }}">学校管理</a></li>
+                            <li class="breadcrumb-item active">{% if school %}编辑学校{% else %}添加学校{% endif %}</li>
+                        </ol>
+                    </nav>
+                    <h1 class="h2">
+                        <i class="bi bi-building"></i> {% if school %}编辑学校{% else %}添加学校{% endif %}
+                    </h1>
+                </div>
+            </div>
+            
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="card">
+                        <div class="card-body">
+                            <form method="POST">
+                                <div class="mb-3">
+                                    <label class="form-label">学校名称 <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" name="name" placeholder="请输入学校名称" value="{{ school.name if school else '' }}" required>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">学校地址</label>
+                                    <input type="text" class="form-control" name="address" placeholder="请输入学校地址" value="{{ school.address if school else '' }}">
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">联系电话</label>
+                                    <input type="tel" class="form-control" name="phone" placeholder="请输入联系电话" value="{{ school.phone if school else '' }}">
+                                </div>
+                                
+                                <div class="d-grid gap-2">
+                                    <button type="submit" class="btn btn-primary btn-lg">
+                                        <i class="bi bi-save"></i> {% if school %}保存修改{% else %}添加学校{% endif %}
+                                    </button>
+                                    <a href="{{ url_for('admin.school_list') }}" class="btn btn-secondary">
+                                        <i class="bi bi-arrow-left"></i> 取消
+                                    </a>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}

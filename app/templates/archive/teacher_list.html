@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block title %}教师档案 - 家校联系平台{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        {% include 'admin/sidebar.html' %}
+        
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 main-content">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">
+                    <i class="bi bi-person-badge"></i> 教师档案
+                </h1>
+            </div>
+            
+            <div class="card mb-4">
+                <div class="card-body">
+                    <form method="GET" class="row g-3 align-items-end">
+                        <div class="col-md-6">
+                            <label class="form-label">搜索</label>
+                            <input type="text" class="form-control" name="search" placeholder="姓名/电话" value="{{ search }}">
+                        </div>
+                        <div class="col-md-6">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="bi bi-search"></i> 查询
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-body">
+                    {% if teachers %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>姓名</th>
+                                        <th>性别</th>
+                                        <th>电话</th>
+                                        <th>学校</th>
+                                        <th>是否班主任</th>
+                                        <th>注册时间</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for teacher in teachers %}
+                                    <tr>
+                                        <td>{{ teacher.id }}</td>
+                                        <td><strong>{{ teacher.name }}</strong></td>
+                                        <td>{{ teacher.gender or '未填写' }}</td>
+                                        <td>{{ teacher.phone or '未填写' }}</td>
+                                        <td>{{ teacher.school.name if teacher.school else '-' }}</td>
+                                        <td>
+                                            {% if teacher.is_head_teacher %}
+                                                <span class="text-success">是</span>
+                                            {% else %}
+                                                <span class="text-muted">否</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ teacher.created_at.strftime('%Y-%m-%d') }}</td>
+                                        <td>
+                                            <a href="{{ url_for('admin.user_detail', user_id=teacher.user_id) }}" class="btn btn-outline-primary btn-sm">
+                                                <i class="bi bi-eye"></i> 详情
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        {% if pagination.pages > 1 %}
+                        <nav aria-label="Page navigation">
+                            <ul class="pagination justify-content-center">
+                                {% if pagination.has_prev %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="{{ url_for('archive.teacher_list', page=pagination.prev_num, search=search) }}">
+                                            上一页
+                                        </a>
+                                    </li>
+                                {% endif %}
+                                
+                                {% for page_num in pagination.iter_pages() %}
+                                    {% if page_num %}
+                                        <li class="page-item {% if page_num == pagination.page %}active{% endif %}">
+                                            <a class="page-link" href="{{ url_for('archive.teacher_list', page=page_num, search=search) }}">
+                                                {{ page_num }}
+                                            </a>
+                                        </li>
+                                    {% endif %}
+                                {% endfor %}
+                                
+                                {% if pagination.has_next %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="{{ url_for('archive.teacher_list', page=pagination.next_num, search=search) }}">
+                                            下一页
+                                        </a>
+                                    </li>
+                                {% endif %}
+                            </ul>
+                        </nav>
+                        {% endif %}
+                    {% else %}
+                        <p class="text-muted text-center mb-0">暂无教师档案</p>
+                    {% endif %}
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}

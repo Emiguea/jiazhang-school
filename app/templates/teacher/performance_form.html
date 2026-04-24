@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block title %}课堂表现 - 家校联系平台{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        {% include 'teacher/sidebar.html' %}
+        
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 main-content">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">
+                    <i class="bi bi-star"></i> 课堂表现
+                </h1>
+                <a href="{{ url_for('teacher.performance_list') }}" class="btn btn-outline-secondary">
+                    <i class="bi bi-list"></i> 历史记录
+                </a>
+            </div>
+            
+            <div class="card mb-4">
+                <div class="card-body">
+                    <form method="GET" class="row g-3 align-items-end">
+                        <div class="col-md-6">
+                            <label class="form-label">选择班级</label>
+                            <select class="form-select" name="class_id" id="class_select" onchange="this.form.submit()">
+                                <option value="">请选择班级</option>
+                                {% for cls in my_classes %}
+                                    <option value="{{ cls.id }}" {% if class_id == cls.id %}selected{% endif %}>
+                                        {{ cls.grade }}年级{{ cls.name }}班
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            {% if students %}
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <form method="POST">
+                        <div class="card">
+                            <div class="card-header">
+                                记录学生课堂表现
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <label class="form-label">选择学生 <span class="text-danger">*</span></label>
+                                    <select class="form-select" name="student_id" required>
+                                        <option value="">请选择学生</option>
+                                        {% for student in students %}
+                                            <option value="{{ student.id }}">{{ student.name }} - {{ student.student_number }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">记录日期</label>
+                                        <input type="date" class="form-control" name="record_date" value="{{ request.args.get('record_date') or '' }}">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">科目</label>
+                                        <select class="form-select" name="subject">
+                                            <option value="">请选择科目</option>
+                                            <option value="语文">语文</option>
+                                            <option value="数学">数学</option>
+                                            <option value="英语">英语</option>
+                                            <option value="科学">科学</option>
+                                            <option value="思想品德">思想品德</option>
+                                            <option value="体育">体育</option>
+                                            <option value="音乐">音乐</option>
+                                            <option value="美术">美术</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">表现类型</label>
+                                        <select class="form-select" name="category">
+                                            <option value="">请选择类型</option>
+                                            <option value="课堂表现">课堂表现</option>
+                                            <option value="作业情况">作业情况</option>
+                                            <option value="纪律表现">纪律表现</option>
+                                            <option value="同学关系">同学关系</option>
+                                            <option value="卫生情况">卫生情况</option>
+                                            <option value="其他">其他</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">评价等级</label>
+                                        <select class="form-select" name="rating">
+                                            <option value="">请选择等级</option>
+                                            <option value="excellent">优秀</option>
+                                            <option value="good">良好</option>
+                                            <option value="needs_improvement">需改进</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">表现内容 <span class="text-danger">*</span></label>
+                                    <textarea class="form-control" name="content" rows="4" placeholder="请详细描述学生的表现情况" required></textarea>
+                                </div>
+                                
+                                <div class="mb-3 form-check">
+                                    <input type="checkbox" class="form-check-input" id="is_public" name="is_public" checked>
+                                    <label class="form-check-label" for="is_public">
+                                        允许家长查看此记录
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="card-footer text-end">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-save"></i> 保存记录
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            {% else %}
+                <div class="card">
+                    <div class="card-body text-center py-5">
+                        <i class="bi bi-people" style="font-size: 3rem; color: #ccc;"></i>
+                        <h4 class="mt-3 text-muted">请先选择班级</h4>
+                        <p class="text-muted">请从上方下拉菜单选择您管理的班级。</p>
+                    </div>
+                </div>
+            {% endif %}
+        </main>
+    </div>
+</div>
+{% endblock %}

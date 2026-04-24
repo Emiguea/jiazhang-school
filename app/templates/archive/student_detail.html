@@ -1,0 +1,231 @@
+{% extends "base.html" %}
+
+{% block title %}学生详情 - 家校联系平台{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        {% if current_user.role == 'admin' %}
+            {% include 'admin/sidebar.html' %}
+        {% elif current_user.role == 'teacher' %}
+            {% include 'teacher/sidebar.html' %}
+        {% endif %}
+        
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 main-content">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <div>
+                    <nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-2">
+                            <li class="breadcrumb-item">
+                                {% if current_user.role == 'admin' %}
+                                    <a href="{{ url_for('admin.dashboard') }}">系统首页</a>
+                                {% else %}
+                                    <a href="{{ url_for('teacher.dashboard') }}">教师首页</a>
+                                {% endif %}
+                            </li>
+                            <li class="breadcrumb-item"><a href="{{ url_for('archive.student_list') }}">学生档案</a></li>
+                            <li class="breadcrumb-item active">学生详情</li>
+                        </ol>
+                    </nav>
+                </div>
+                <div class="btn-group">
+                    <a href="{{ url_for('archive.student_edit', student_id=student.id) }}" class="btn btn-outline-primary">
+                        <i class="bi bi-pencil"></i> 编辑
+                    </a>
+                    <a href="{{ url_for('archive.student_list') }}" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left"></i> 返回
+                    </a>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <div class="d-flex align-items-center">
+                                <div class="user-avatar me-3" style="width: 60px; height: 60px; font-size: 2rem;">
+                                    {{ student.name[0] }}
+                                </div>
+                                <div>
+                                    <h4 class="mb-0">{{ student.name }}</h4>
+                                    <small class="text-muted">
+                                        学号：{{ student.student_number }} | 
+                                        {% if student.class_info %}
+                                            {{ student.class_info.grade }}年级{{ student.class_info.name }}班
+                                        {% endif %}
+                                    </small>
+                                </div>
+                                <div class="ms-auto">
+                                    {% if student.status == 'active' %}
+                                        <span class="badge bg-success fs-6">在校</span>
+                                    {% elif student.status == 'inactive' %}
+                                        <span class="badge bg-secondary fs-6">离校</span>
+                                    {% elif student.status == 'suspended' %}
+                                        <span class="badge bg-warning fs-6">休学</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-4 mb-3">
+                                    <strong class="text-muted">性别：</strong> {{ student.gender or '未填写' }}
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <strong class="text-muted">出生日期：</strong> {{ student.birth_date or '未填写' }}
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <strong class="text-muted">国籍：</strong> {{ student.nationality or '未填写' }}
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <strong class="text-muted">身份证号：</strong> {{ student.id_card or '未填写' }}
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <strong class="text-muted">入学日期：</strong> {{ student.enrollment_date or '未填写' }}
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <strong class="text-muted">家庭住址：</strong> {{ student.address or '未填写' }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    {% if student.parents %}
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <i class="bi bi-person-heart"></i> 关联家长
+                        </div>
+                        <div class="card-body">
+                            {% for parent in student.parents %}
+                            <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                                <div>
+                                    <strong>{{ parent.name }}</strong>
+                                    <span class="text-muted ms-2">
+                                        {% if parent.relation_to_student %}({{ parent.relation_to_student }}){% endif %}
+                                    </span>
+                                </div>
+                                <div>
+                                    {% if parent.phone %}
+                                        <span class="text-muted me-3">
+                                            <i class="bi bi-telephone"></i> {{ parent.phone }}
+                                        </span>
+                                    {% endif %}
+                                    <a href="{{ url_for('archive.parent_detail', parent_id=parent.id) }}" class="btn btn-outline-primary btn-sm">
+                                        <i class="bi bi-eye"></i> 详情
+                                    </a>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if current_user.role in ['admin', 'teacher'] %}
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <i class="bi bi-person-plus"></i> 关联家长
+                        </div>
+                        <div class="card-body">
+                            <form method="POST" action="{{ url_for('archive.link_parent', student_id=student.id) }}">
+                                <div class="row g-3">
+                                    <div class="col-md-8">
+                                        <input type="text" class="form-control" name="parent_id" placeholder="请输入家长ID" required>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <button type="submit" class="btn btn-primary w-100">
+                                            <i class="bi bi-link-45deg"></i> 关联
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="col-md-4">
+                    {% if recent_grades %}
+                    <div class="card mb-4">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <span><i class="bi bi-journal-text"></i> 近期成绩</span>
+                            <span class="badge bg-primary">{{ recent_grades|length }}</span>
+                        </div>
+                        <div class="card-body">
+                            {% for grade in recent_grades %}
+                            <div class="mb-3 pb-3 border-bottom">
+                                <div class="d-flex justify-content-between">
+                                    <strong>{{ grade.subject }}</strong>
+                                    <span class="text-primary fw-bold">{{ grade.score }}/{{ grade.full_score }}</span>
+                                </div>
+                                <small class="text-muted">
+                                    {{ grade.exam_name }} | {{ grade.exam_date.strftime('%m-%d') }}
+                                </small>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if recent_performances %}
+                    <div class="card mb-4">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <span><i class="bi bi-star"></i> 近期表现</span>
+                            <span class="badge bg-success">{{ recent_performances|length }}</span>
+                        </div>
+                        <div class="card-body">
+                            {% for p in recent_performances %}
+                            <div class="mb-3 pb-3 border-bottom">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <small class="text-muted">
+                                        {{ p.record_date.strftime('%m-%d') }}
+                                        {% if p.subject %}| {{ p.subject }}{% endif %}
+                                    </small>
+                                    {% if p.rating == 'excellent' %}
+                                        <span class="badge badge-excellent">优秀</span>
+                                    {% elif p.rating == 'good' %}
+                                        <span class="badge badge-good">良好</span>
+                                    {% elif p.rating == 'needs_improvement' %}
+                                        <span class="badge badge-needs-improvement">需改进</span>
+                                    {% endif %}
+                                </div>
+                                <p class="small mb-0">{{ p.content|truncate(60) }}</p>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if recent_attendances %}
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <span><i class="bi bi-clock"></i> 近期考勤</span>
+                            <span class="badge bg-info">{{ recent_attendances|length }}</span>
+                        </div>
+                        <div class="card-body">
+                            {% for a in recent_attendances %}
+                            <div class="mb-2 pb-2 border-bottom">
+                                <div class="d-flex justify-content-between">
+                                    <span>{{ a.date.strftime('%m-%d') }} ({{ ['周日','周一','周二','周三','周四','周五','周六'][a.date.weekday()] }})</span>
+                                    {% if a.status == 'present' %}
+                                        <span class="badge badge-present">正常</span>
+                                    {% elif a.status == 'absent' %}
+                                        <span class="badge badge-absent">缺勤</span>
+                                    {% elif a.status == 'late' %}
+                                        <span class="badge badge-late">迟到</span>
+                                    {% endif %}
+                                </div>
+                                <div class="small text-muted">
+                                    {% if a.arrival_time %}到校：{{ a.arrival_time.strftime('%H:%M') }}{% endif %}
+                                    {% if a.departure_time %} | 离校：{{ a.departure_time.strftime('%H:%M') }}{% endif %}
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}

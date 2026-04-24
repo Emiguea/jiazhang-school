@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}发送消息 - 家校联系平台{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        {% include 'parent/sidebar.html' %}
+        
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 main-content">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <div>
+                    <nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-2">
+                            <li class="breadcrumb-item"><a href="{{ url_for('parent.dashboard') }}">家长首页</a></li>
+                            <li class="breadcrumb-item"><a href="{{ url_for('parent.messages') }}">消息中心</a></li>
+                            <li class="breadcrumb-item active">发送消息</li>
+                        </ol>
+                    </nav>
+                    <h1 class="h2">
+                        <i class="bi bi-pencil"></i> 发送消息
+                    </h1>
+                </div>
+            </div>
+            
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="card">
+                        <div class="card-body">
+                            <form method="POST">
+                                <div class="mb-3">
+                                    <label class="form-label">选择学生 <span class="text-danger">*</span></label>
+                                    <select class="form-select" name="student_id" required>
+                                        <option value="">请选择学生</option>
+                                        {% for student in students %}
+                                            <option value="{{ student.id }}">
+                                                {{ student.name }} - {{ student.class_info.grade }}年级{{ student.class_info.name }}班
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">消息标题 <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" name="title" placeholder="请输入消息标题" required>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">消息内容 <span class="text-danger">*</span></label>
+                                    <textarea class="form-control" name="content" rows="8" placeholder="请输入消息内容" required></textarea>
+                                </div>
+                                
+                                <div class="alert alert-info" role="alert">
+                                    <i class="bi bi-info-circle me-2"></i>
+                                    消息将发送给该学生的班主任老师。
+                                </div>
+                                
+                                <div class="d-grid gap-2">
+                                    <button type="submit" class="btn btn-primary btn-lg">
+                                        <i class="bi bi-send"></i> 发送消息
+                                    </button>
+                                    <a href="{{ url_for('parent.messages') }}" class="btn btn-secondary">
+                                        <i class="bi bi-arrow-left"></i> 取消
+                                    </a>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}

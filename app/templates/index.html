@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+
+{% block title %}家校联系平台{% endblock %}
+
+{% block content %}
+<style>
+    .hero-section {
+        background: linear-gradient(135deg, #4a6fa5 0%, #3d5a80 100%);
+        color: white;
+        padding: 100px 0;
+        min-height: 100vh;
+    }
+    
+    .hero-title {
+        font-size: 3rem;
+        font-weight: bold;
+        margin-bottom: 20px;
+    }
+    
+    .hero-subtitle {
+        font-size: 1.25rem;
+        opacity: 0.9;
+        margin-bottom: 40px;
+    }
+    
+    .feature-card {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border-radius: 15px;
+        padding: 30px;
+        text-align: center;
+        transition: transform 0.3s;
+    }
+    
+    .feature-card:hover {
+        transform: translateY(-5px);
+        background: rgba(255, 255, 255, 0.15);
+    }
+    
+    .feature-icon {
+        font-size: 3rem;
+        margin-bottom: 15px;
+    }
+    
+    .login-box {
+        background: white;
+        border-radius: 20px;
+        padding: 40px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    }
+    
+    .login-box h3 {
+        color: #4a6fa5;
+        margin-bottom: 30px;
+        font-weight: bold;
+    }
+    
+    .login-box .form-control {
+        border-radius: 10px;
+        padding: 12px 15px;
+    }
+    
+    .login-box .btn-primary {
+        width: 100%;
+        padding: 12px;
+        border-radius: 10px;
+        font-weight: 600;
+    }
+</style>
+
+<div class="hero-section">
+    <div class="container">
+        <div class="row align-items-center justify-content-center min-vh-100">
+            <div class="col-lg-6 mb-5 mb-lg-0">
+                <h1 class="hero-title">
+                    <i class="bi bi-mortarboard me-3"></i>家校联系平台
+                </h1>
+                <p class="hero-subtitle">
+                    促进家长与学校双向沟通，实时了解学生动态，共同关注孩子成长
+                </p>
+                
+                <div class="row g-4 mt-5">
+                    <div class="col-md-6">
+                        <div class="feature-card">
+                            <div class="feature-icon">
+                                <i class="bi bi-person-check"></i>
+                            </div>
+                            <h5>家长访问</h5>
+                            <p class="small opacity-90">查看学生在校学习情况、到校放学时间</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="feature-card">
+                            <div class="feature-icon">
+                                <i class="bi bi-book"></i>
+                            </div>
+                            <h5>班主任工作</h5>
+                            <p class="small opacity-90">记录学生课堂表现、考勤、成绩</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="feature-card">
+                            <div class="feature-icon">
+                                <i class="bi bi-gear"></i>
+                            </div>
+                            <h5>系统管理</h5>
+                            <p class="small opacity-90">用户管理、权限配置、数据统计</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="feature-card">
+                            <div class="feature-icon">
+                                <i class="bi bi-envelope"></i>
+                            </div>
+                            <h5>双向沟通</h5>
+                            <p class="small opacity-90">家长与教师实时消息沟通</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-5 col-xl-4 offset-lg-1">
+                <div class="login-box">
+                    <h3 class="text-center mb-4">
+                        <i class="bi bi-box-arrow-in-right me-2"></i>用户登录
+                    </h3>
+                    <form action="{{ url_for('auth.login') }}" method="POST">
+                        <div class="mb-3">
+                            <label class="form-label">用户名</label>
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="bi bi-person"></i>
+                                </span>
+                                <input type="text" class="form-control" name="username" placeholder="请输入用户名" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">密码</label>
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="bi bi-lock"></i>
+                                </span>
+                                <input type="password" class="form-control" name="password" placeholder="请输入密码" required>
+                            </div>
+                        </div>
+                        <div class="mb-3 form-check">
+                            <input type="checkbox" class="form-check-input" id="remember" name="remember">
+                            <label class="form-check-label" for="remember">记住我</label>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-box-arrow-in-right me-2"></i>登录
+                        </button>
+                    </form>
+                    <div class="text-center mt-4">
+                        <p class="text-muted">还没有账户？
+                            <a href="{{ url_for('auth.register') }}" class="text-primary">立即注册</a>
+                        </p>
+                    </div>
+                    <hr class="my-4">
+                    <div class="small text-muted">
+                        <p class="mb-1"><strong>测试账户：</strong></p>
+                        <p class="mb-0">管理员：admin / admin123</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

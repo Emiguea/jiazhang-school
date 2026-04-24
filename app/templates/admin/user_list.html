@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block title %}用户列表 - 家校联系平台{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        {% include 'admin/sidebar.html' %}
+        
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 main-content">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">
+                    <i class="bi bi-people"></i> 用户列表
+                </h1>
+            </div>
+            
+            <div class="card mb-4">
+                <div class="card-body">
+                    <form method="GET" class="row g-3 align-items-end">
+                        <div class="col-md-4">
+                            <label class="form-label">角色</label>
+                            <select class="form-select" name="role" onchange="this.form.submit()">
+                                <option value="">全部角色</option>
+                                <option value="admin" {% if role == 'admin' %}selected{% endif %}>管理员</option>
+                                <option value="teacher" {% if role == 'teacher' %}selected{% endif %}>教师</option>
+                                <option value="parent" {% if role == 'parent' %}selected{% endif %}>家长</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">搜索</label>
+                            <input type="text" class="form-control" name="search" placeholder="用户名/邮箱/手机号" value="{{ search }}">
+                        </div>
+                        <div class="col-md-4">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="bi bi-search"></i> 查询
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-body">
+                    {% if users %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>用户名</th>
+                                        <th>邮箱</th>
+                                        <th>手机号</th>
+                                        <th>角色</th>
+                                        <th>状态</th>
+                                        <th>注册时间</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for user in users %}
+                                    <tr>
+                                        <td>{{ user.id }}</td>
+                                        <td>
+                                            <strong>{{ user.username }}</strong>
+                                        </td>
+                                        <td>{{ user.email or '-' }}</td>
+                                        <td>{{ user.phone or '-' }}</td>
+                                        <td>
+                                            {% if user.role == 'admin' %}
+                                                <span class="badge bg-danger">管理员</span>
+                                            {% elif user.role == 'teacher' %}
+                                                <span class="badge bg-primary">教师</span>
+                                            {% elif user.role == 'parent' %}
+                                                <span class="badge bg-success">家长</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if user.is_active %}
+                                                <span class="text-success">正常</span>
+                                            {% else %}
+                                                <span class="text-danger">禁用</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ user.created_at.strftime('%Y-%m-%d') }}</td>
+                                        <td>
+                                            <a href="{{ url_for('admin.user_detail', user_id=user.id) }}" class="btn btn-outline-primary btn-sm">
+                                                <i class="bi bi-eye"></i> 详情
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        {% if pagination.pages > 1 %}
+                        <nav aria-label="Page navigation">
+                            <ul class="pagination justify-content-center">
+                                {% if pagination.has_prev %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="{{ url_for('admin.user_list', page=pagination.prev_num, role=role, search=search) }}">
+                                            上一页
+                                        </a>
+                                    </li>
+                                {% endif %}
+                                
+                                {% for page_num in pagination.iter_pages() %}
+                                    {% if page_num %}
+                                        <li class="page-item {% if page_num == pagination.page %}active{% endif %}">
+                                            <a class="page-link" href="{{ url_for('admin.user_list', page=page_num, role=role, search=search) }}">
+                                                {{ page_num }}
+                                            </a>
+                                        </li>
+                                    {% endif %}
+                                {% endfor %}
+                                
+                                {% if pagination.has_next %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="{{ url_for('admin.user_list', page=pagination.next_num, role=role, search=search) }}">
+                                            下一页
+                                        </a>
+                                    </li>
+                                {% endif %}
+                            </ul>
+                        </nav>
+                        {% endif %}
+                    {% else %}
+                        <p class="text-muted text-center mb-0">暂无用户</p>
+                    {% endif %}
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}

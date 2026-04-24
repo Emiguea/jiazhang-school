@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}家长详情 - 家校联系平台{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        {% if current_user.role == 'admin' %}
+            {% include 'admin/sidebar.html' %}
+        {% elif current_user.role == 'teacher' %}
+            {% include 'teacher/sidebar.html' %}
+        {% endif %}
+        
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 main-content">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <div>
+                    <nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-2">
+                            <li class="breadcrumb-item">
+                                {% if current_user.role == 'admin' %}
+                                    <a href="{{ url_for('admin.dashboard') }}">系统首页</a>
+                                {% else %}
+                                    <a href="{{ url_for('teacher.dashboard') }}">教师首页</a>
+                                {% endif %}
+                            </li>
+                            <li class="breadcrumb-item"><a href="{{ url_for('archive.parent_list') }}">家长档案</a></li>
+                            <li class="breadcrumb-item active">家长详情</li>
+                        </ol>
+                    </nav>
+                </div>
+                <a href="{{ url_for('archive.parent_list') }}" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> 返回
+                </a>
+            </div>
+            
+            <div class="card mb-4">
+                <div class="card-header">
+                    <div class="d-flex align-items-center">
+                        <div class="user-avatar me-3" style="width: 60px; height: 60px; font-size: 2rem;">
+                            {{ parent.name[0] }}
+                        </div>
+                        <div>
+                            <h4 class="mb-0">{{ parent.name }}</h4>
+                            <small class="text-muted">
+                                {% if parent.user %}用户账号：{{ parent.user.username }}{% endif %}
+                            </small>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <strong class="text-muted">性别：</strong> {{ parent.gender or '未填写' }}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <strong class="text-muted">电话：</strong> {{ parent.phone or '未填写' }}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <strong class="text-muted">与学生关系：</strong> {{ parent.relation_to_student or '未填写' }}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <strong class="text-muted">注册时间：</strong> {{ parent.created_at.strftime('%Y年%m月%d日') }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <i class="bi bi-people"></i> 关联学生
+                </div>
+                <div class="card-body">
+                    {% if parent.students %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>学号</th>
+                                        <th>姓名</th>
+                                        <th>性别</th>
+                                        <th>班级</th>
+                                        <th>状态</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for student in parent.students %}
+                                    <tr>
+                                        <td>{{ student.student_number }}</td>
+                                        <td><strong>{{ student.name }}</strong></td>
+                                        <td>{{ student.gender or '未填写' }}</td>
+                                        <td>
+                                            {% if student.class_info %}
+                                                {{ student.class_info.grade }}年级{{ student.class_info.name }}班
+                                            {% else %}
+                                                <span class="text-muted">未分配</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if student.status == 'active' %}
+                                                <span class="badge bg-success">在校</span>
+                                            {% elif student.status == 'inactive' %}
+                                                <span class="badge bg-secondary">离校</span>
+                                            {% elif student.status == 'suspended' %}
+                                                <span class="badge bg-warning">休学</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <a href="{{ url_for('archive.student_detail', student_id=student.id) }}" class="btn btn-outline-primary btn-sm">
+                                                <i class="bi bi-eye"></i> 详情
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-muted text-center mb-0">暂未关联学生</p>
+                    {% endif %}
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}
